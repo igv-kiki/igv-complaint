@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iGV · Out-of-warranty complaint — buyer &amp; seller prototype</title>
+<style>
+:root{--page:#F2F4F7;--line:#E7E9ED;--line2:#D5D9E0;--ink:#1B1E24;--ink2:#5B6272;--ink3:#9AA0AC;
+ --red:#E5484D;--red-soft:#FEEBEC;--amber-soft:#FFF6E5;--amber-ink:#7A4B06;
+ --blue-soft:#EDF2FE;--blue-ink:#17457F;--green-soft:#E8F6EE;--green-ink:#0E6B39;
+ --mute:#F1F2F5;--mute-ink:#4A5058;--r:8px}
+body[data-view=buyer]{--brand:#F5601F;--brand-dk:#E05412;--brand-soft:#FFF1EA}
+body[data-view=seller]{--brand:#3E63DD;--brand-dk:#3451B2;--brand-soft:#EDF2FE}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-size:14px;line-height:1.6;
+ font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+.bar{background:#20242B;color:#fff;position:sticky;top:0;z-index:70}
+.bar-in{max-width:1240px;margin:0 auto;padding:0 24px;height:52px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bar b{font-size:13px;font-weight:500;color:#8E96A3;margin-right:8px}
+.vbtn{height:32px;padding:0 16px;border-radius:16px;border:1px solid #39404B;background:transparent;color:#C6CCD6;font-size:13px}
+.vbtn.on{background:#fff;border-color:#fff;color:#20242B}
+.lang{margin-left:auto;display:flex;gap:6px;align-items:center}
+.lbtn{height:30px;padding:0 13px;border-radius:15px;border:1px solid #39404B;background:transparent;color:#C6CCD6;font-size:12px}
+.lbtn.on{background:#39404B;color:#fff}
+
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.top-in{max-width:1240px;margin:0 auto;padding:0 24px;height:58px;display:flex;align-items:center;gap:26px}
+.logo{font-size:19px;font-weight:700;color:#F5601F}
+.logo em{font-style:normal;color:var(--ink);font-size:14px;font-weight:500;margin-left:10px}
+.nav{display:flex;gap:22px;font-size:14px;color:var(--ink2)}
+.nav span.on{color:var(--ink);font-weight:600}
+.who{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink2)}
+.lv{background:var(--blue-soft);color:#3451B2;padding:3px 9px;border-radius:6px;font-size:12px}
+.avatar{width:32px;height:32px;border-radius:50%;background:#DCE7FA;color:#2E5FA3;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+
+.wrap{max-width:1240px;margin:0 auto;padding:20px 24px 70px}
+h1{font-size:22px;font-weight:600;margin:4px 0 18px}
+.board{background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 20px;margin-bottom:16px}
+.tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{position:relative;padding:15px 2px;font-size:15px;color:var(--ink2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+.tab.off{opacity:.45;cursor:default}
+.tab b{position:absolute;top:7px;right:-15px;background:var(--red);color:#fff;font-size:11px;font-weight:500;
+ min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.plain-tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.filters{padding:18px 0 20px}
+.seg{display:flex;gap:10px;margin-bottom:16px}
+.seg button{height:36px;padding:0 22px;border:1px solid var(--line2);background:#fff;border-radius:var(--r);color:var(--ink2)}
+.seg button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.row:last-child{margin-bottom:0}
+.row label{font-size:13px;color:var(--ink2);white-space:nowrap}
+
+select,input[type=text],input[type=date],textarea{border:1px solid var(--line2);border-radius:var(--r);height:38px;padding:0 11px;font:inherit;color:var(--ink);background:#fff;outline:none;max-width:100%}
+textarea{height:100px;padding:9px 11px;resize:vertical;line-height:1.6;width:100%}
+select:focus,input:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(0,0,0,.06)}
+.btn{height:38px;padding:0 18px;border:1px solid var(--line2);background:#fff;border-radius:var(--r);color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:#B7BDC8;background:#FAFAFB}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.pri:hover{background:var(--brand-dk);border-color:var(--brand-dk)}
+.btn.pri:disabled{opacity:.45;cursor:not-allowed}
+.btn.quiet{border:none;background:none;color:var(--ink3);padding:0 4px;margin-right:auto}
+.btn.quiet:hover{color:var(--ink2);background:none}
+
+.order{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.o-hd{padding:11px 20px;border-bottom:1px solid var(--line);background:#FAFBFC;display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink2)}
+.o-hd b{color:var(--ink);font-weight:500}
+.ic{border:none;background:none;padding:2px;color:var(--ink3);border-radius:4px;line-height:0}
+.ic:hover{background:#EEF0F3;color:var(--ink2)}
+.o-hd .right{margin-left:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tag{font-size:12px;padding:3px 8px;border-radius:5px;white-space:nowrap;background:var(--red-soft);color:#B42318}
+.lnk{color:#3E63DD;cursor:pointer}
+.contact{color:var(--brand);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+
+.o-bd{padding:18px 20px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.thumb{width:74px;height:74px;border-radius:10px;background:linear-gradient(160deg,#5B3FD6,#7B4FE0);display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+.col h3{margin:0 0 6px;font-size:15px;font-weight:600}
+.col dt{font-size:13px;color:var(--ink3);margin-bottom:6px}
+.col dd{margin:0;font-size:13px;color:var(--ink2)}
+.col dd b{color:var(--ink);font-weight:600;font-size:17px}
+.c0{flex:1;min-width:180px}.c1{min-width:170px}.c2{min-width:150px}.c3{min-width:120px}
+.item p em{font-style:normal;color:var(--brand)}
+.paid{margin-left:auto;text-align:right}
+.paid span{display:block;font-size:12px;color:var(--ink3)}
+.paid b{font-size:19px;font-weight:700}
+
+.o-ft{border-top:1px solid var(--line);background:#FAFBFC;padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.status{color:var(--brand);font-weight:600}
+.st{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ink2)}
+.chip{font-size:12px;padding:3px 9px;border-radius:5px;white-space:nowrap}
+.chip.warn{background:var(--amber-soft);color:var(--amber-ink)}
+.chip.info{background:var(--blue-soft);color:var(--blue-ink)}
+.chip.ok{background:var(--green-soft);color:var(--green-ink)}
+.chip.mute{background:var(--mute);color:var(--mute-ink)}
+.chip.bad{background:var(--red-soft);color:#B42318}
+.acts{margin-left:auto;display:flex;gap:10px;align-items:center}
+.bw{position:relative;display:inline-flex}
+.dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px #FAFBFC}
+.corner{position:absolute;top:-9px;right:-10px;background:var(--ink);color:#fff;font-size:11px;line-height:1;padding:4px 7px;border-radius:9px;white-space:nowrap;box-shadow:0 0 0 2px #FAFBFC}
+
+.mask{position:fixed;inset:0;background:rgba(16,19,24,.5);display:none;align-items:flex-start;justify-content:center;padding:36px 20px;overflow:auto;z-index:80}
+.mask.on{display:flex}
+.modal{background:#fff;border-radius:12px;width:100%;max-width:620px;overflow:hidden;box-shadow:0 18px 48px rgba(0,0,0,.24)}
+.m-hd{padding:17px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.m-hd h2{margin:0;font-size:17px;font-weight:600;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.x{border:none;background:none;color:var(--ink3);font-size:22px;line-height:1;padding:2px 6px;border-radius:6px}
+.x:hover{background:#F0F1F3;color:var(--ink)}
+.m-bd{padding:20px 22px}
+.m-ft{padding:14px 22px;border-top:1px solid var(--line);background:#FAFBFC;display:flex;align-items:center;justify-content:flex-end;gap:12px}
+
+.note{border-radius:var(--r);padding:14px 16px;line-height:1.7;margin-bottom:16px}
+.note.warn{background:var(--amber-soft);color:var(--amber-ink)}
+.note.info{background:var(--blue-soft);color:var(--blue-ink)}
+.note.ok{background:var(--green-soft);color:var(--green-ink)}
+.note.bad{background:var(--red-soft);color:#B42318}
+.note.mute{background:var(--mute);color:var(--mute-ink)}
+.note p{margin:0 0 8px}.note p:last-child{margin:0}
+.cd{display:inline-block;background:rgba(0,0,0,.07);border-radius:5px;padding:1px 8px}
+
+.sum{background:#F7F8FA;border-radius:var(--r);padding:13px 15px;margin-bottom:20px}
+.sum div{display:flex;justify-content:space-between;gap:16px;padding:4px 0;font-size:13px}
+.sum span{color:var(--ink2)}
+.sum b{font-weight:500;text-align:right;word-break:break-all}
+.sum-line{background:#F7F8FA;border-radius:var(--r);padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;color:var(--ink2);margin-bottom:20px}
+.sum-line button{border:none;background:none;color:var(--brand);font-size:13px;padding:0}
+
+.panel{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:18px}
+.panel-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.panel-hd strong{font-size:14px;font-weight:600}
+.panel-hd time{font-size:12px;color:var(--ink3)}
+.kv{display:flex;gap:10px;font-size:13px;padding:3px 0}
+.kv span{color:var(--ink3);width:110px;flex-shrink:0}
+.panel p.body{margin:8px 0 12px;font-size:13px;color:var(--ink2);line-height:1.7}
+.media{display:flex;gap:8px;flex-wrap:wrap}
+.tile{width:76px;height:76px;border:1px solid var(--line);border-radius:var(--r);background:#F7F8FA;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink3);font-size:11px;cursor:pointer;text-align:center;padding:0 5px}
+.tile:hover{border-color:var(--line2);color:var(--ink2)}
+.disc{margin:10px 0 0;font-size:12px;color:var(--ink3);line-height:1.6}
+
+.pen{border:1px solid #F5C6C7;background:#FEF7F7;border-radius:var(--r);padding:14px 16px;margin-bottom:18px}
+.pen strong{display:block;font-size:14px;margin-bottom:10px;color:#B42318}
+.pen div{display:flex;justify-content:space-between;gap:16px;padding:4px 0;font-size:13px}
+.pen div span{color:var(--ink2)}
+.pen div b{font-weight:600}
+.pen p{margin:10px 0 0;font-size:12px;color:var(--ink2);line-height:1.65}
+
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;margin-bottom:6px}
+.req{color:var(--red)}
+.hint{margin:6px 0 0;font-size:12px;color:var(--ink3);line-height:1.6}
+.count{margin:6px 0 0;font-size:12px;color:var(--ink3);text-align:right}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.files{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.drop{width:88px;height:88px;border:1px dashed var(--line2);border-radius:var(--r);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink3);font-size:12px}
+.drop:hover{border-color:var(--brand);color:var(--brand)}
+.file{width:88px;height:88px;border:1px solid var(--line);border-radius:var(--r);background:#F7F8FA;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink2);font-size:11px;position:relative;text-align:center;padding:0 6px}
+.file button{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;border:none;background:var(--ink);color:#fff;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center}
+.check{display:flex;gap:10px;align-items:flex-start;padding-top:12px;border-top:1px solid var(--line)}
+.check input{margin-top:3px;width:16px;height:16px;accent-color:var(--brand);flex-shrink:0}
+.check label{font-size:13px;color:var(--ink2);line-height:1.65}
+
+.tl-h{font-size:13px;color:var(--ink2);margin:0 0 14px}
+.tl-row{display:flex;gap:12px}
+.tl-rail{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.tl-dot{width:10px;height:10px;border-radius:50%;background:var(--line2);margin-top:6px}
+.tl-dot.now{background:var(--brand)}
+.tl-bar{flex:1;width:1px;background:var(--line);margin:4px 0}
+.tl-bd{flex:1;min-width:0;padding-bottom:16px}
+.tl-bd strong{display:block;font-size:14px;font-weight:500}
+.tl-bd time{display:block;font-size:12px;color:var(--ink3);margin-top:2px}
+.tl-bd p{margin:6px 0 0;font-size:13px;color:var(--ink2);background:#F7F8FA;border-radius:var(--r);padding:8px 10px;line-height:1.55}
+.tl-more{margin:2px 0 0;font-size:13px;color:var(--brand);cursor:pointer;background:none;border:none;padding:0}
+
+.demo{border:1px dashed var(--line2);background:#FBFBFC;border-radius:var(--r);padding:9px 12px;margin-bottom:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.demo span{font-size:12px;color:var(--ink3);white-space:nowrap}
+.demo select{height:32px;font-size:13px;flex:1;min-width:180px}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%) translateY(-14px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.22s;z-index:95;max-width:80vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.reset{position:fixed;right:20px;bottom:20px;z-index:60;background:#fff;border:1px solid var(--line2);border-radius:20px;height:36px;padding:0 16px;font-size:13px;color:var(--ink2);box-shadow:0 4px 14px rgba(0,0,0,.1)}
+@media (max-width:820px){.nav{display:none}.two{grid-template-columns:1fr}.c2,.c3{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-view="buyer">
+
+<div class="bar"><div class="bar-in">
+  <b>Prototype</b>
+  <button class="vbtn on" id="vb" onclick="setView('buyer')">Buyer order center</button>
+  <button class="vbtn" id="vs" onclick="setView('seller')">Seller center</button>
+  <div class="lang" id="langs"></div>
+</div></div>
+
+<div id="app"></div>
+
+<div class="mask" id="mask"><div class="modal">
+  <div class="m-hd"><h2 id="m-title"></h2><button class="x" onclick="closeM()" aria-label="Close">&times;</button></div>
+  <div class="m-bd" id="m-body"></div>
+  <div class="m-ft" id="m-ft"></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<button class="reset" onclick="location.reload()">Reset demo</button>
+
+<script>
+const I={
+ copy:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+ chat:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/></svg>',
+ mail:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+ game:'<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><rect x="2" y="6" width="20" height="12" rx="4"/></svg>',
+ img:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-4 4 3 3-2 4 3"/></svg>',
+ vid:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg>',
+ plus:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14M5 12h14"/></svg>'
+};
+const tile=(k,l)=>'<div class="tile">'+(k==='vid'?I.vid:I.img)+'<span>'+l+'</span></div>';
+const TONE_B=['info','warn','info','ok','mute','mute','mute'];
+const TONE_S=['warn','info','bad','ok','mute','mute'];
+
+const BUYER={
+en:{lang:'English',
+ nav:['Buy','Sell','My orders','Points','Help'],h1:'My orders',
+ tabs:['All','Processing','Completed','Refunded'],
+ orderNo:'Order No.:',created:'Created on:',contact:'Contact seller',
+ dp:'Delivery progress',war:'Warranty',days:'days',ended:'ended',paid:'Amount paid',
+ txOk:'Transaction successful',details:'Order details',
+ submitBtn:'Submit complaint',progBtn:'Complaint progress',newUp:', new update',copied:'Order number copied',
+ head:'Complaint',
+ m1:'Submit a complaint',
+ n1:'This order is outside the standard warranty period and the payment has already been released to the seller.',
+ n2:'You can still submit evidence if you believe the seller recovered the account or violated the transaction terms.',
+ n3:'Our team will review your case independently — the seller does not decide the outcome. If the complaint is upheld, it will be recorded against the seller and may affect their selling privileges on iGV.',
+ sOrder:'Order no.',sItem:'Item',sPaid:'Amount paid',sWar:'Warranty',endedOn:'Ended on',
+ cancel:'Cancel',cont:'Continue',detailsLink:'Details',
+ banner:'Please provide clear evidence so iGV can review whether the seller violated the transaction terms. Official account emails, password reset notices, login alerts, and chat records are especially helpful.',
+ fType:'Issue type',typePh:'Select an issue type',
+ types:['Account recovered by seller or password changed','Email or login method changed by someone else','Account banned or restricted','Seller refused to provide promised account information','Other transaction term violation'],
+ fD1:'Problem occurred on',fD2:'You noticed it on',
+ fId:'In-game ID or character name',idPh:'e.g. 800123456 / Ashwind',
+ idHint:'Used to verify the account with the game publisher. Never enter passwords here.',
+ fDesc:'Describe what happened',
+ descPh:'Tell us what happened, when you first lost access, what you have tried, and any contact you had with the seller.',
+ fEv:'Evidence',
+ evHint:'Official emails from the game publisher, password or email reset notices, login alerts from an unfamiliar device, and your chat history with the seller.<br>JPG, PNG, PDF or MP4. Up to 10 files. Images up to 5MB, videos up to 20MB.',
+ upload:'Upload',
+ truth:'I confirm the information above is true and complete. I understand that submitting false or misleading reports may result in restrictions on my iGV account.',
+ doSubmit:'Submit complaint',
+ sent:'Complaint submitted. We will review your case and notify you of the outcome.',
+ preview:'Preview state (demo only)',
+ states:['Under review','More information required','Seller evidence submitted','Approved — seller responsible','Closed — insufficient evidence','Closed — buyer no response','Closed — buyer cancelled'],
+ notes:['Our team is reviewing the case. No action is needed from you. Most cases are reviewed within 5 business days.',
+  'We need more information to complete the review. Please upload the items below by <b>Jul 19, 2026 23:59 UTC</b>. If we do not receive them, the complaint will be closed.',
+  'The seller has provided their records. Our team is now reviewing both sides. No action is needed from you.',
+  'This complaint has been upheld. The seller has been penalised and the outcome is recorded against their account.<br><br>We have credited <b>10,725 points</b> to your iGV balance as compensation.',
+  'The available evidence was not enough to establish that the seller was responsible, so this complaint was not upheld. The record has been kept in the seller service history.',
+  'This complaint was closed because the requested information was not provided before the deadline of Jul 19, 2026 23:59 UTC.',
+  'You cancelled this complaint on Jul 15, 2026. No penalty was applied to the seller.'],
+ needT:'What iGV needs from you',
+ needTxt:'We could not confirm who changed the account credentials. Please send us the official password or email reset notice from the game publisher, a screenshot of the login alert showing the unfamiliar device, and a short screen recording of the login attempt. The examples below show what each item should look like.',
+ needMedia:['Reset notice','Login alert','Login attempt'],
+ sellerT:'Seller response',
+ sellerTxt:'I delivered the account with the original email and never accessed it after handover. The buyer confirmed delivery on Jun 14. I have attached the handover chat and the email unbinding confirmation.',
+ sellerMedia:['Chat log','Unbinding','Handover'],
+ sellerDisc:'Submitted by the seller. iGV has not verified this content.',
+ ruleT:'Review outcome',
+ ruleTxt:'The publisher confirmed a password change on Jul 09 but could not identify the originating account. The seller unbinding record predates the change, and no login from the seller known devices was found. Responsibility could not be attributed.',
+ ruleMedia:['Publisher reply','Access log'],
+ prog:'Progress',showAll:'Show all {n} updates',showLess:'Show less',
+ bCancel:'Cancel complaint',bClose:'Close',bUpload:'Upload evidence',bPoints:'View points balance',bAgain:'Report again',left:'{n} left',
+ confirmCancel:'Cancel this complaint? This cannot be undone and the seller will not be reviewed.',
+ usedAll:'You have used all 3 complaints for this order',
+ tl:[[['Under review','Jul 12, 2026 10:06 UTC','Our team started reviewing your case.'],['Complaint submitted','Jul 12, 2026 10:05 UTC','Issue type: account recovered or password changed']],
+  [['More information required','Jul 14, 2026 09:20 UTC','3 items requested. Due Jul 19, 2026.'],['Under review','Jul 12, 2026 10:06 UTC',''],['Complaint submitted','Jul 12, 2026 10:05 UTC','']],
+  [['Seller evidence submitted','Jul 16, 2026 08:30 UTC','Under review by our team.'],['Under review','Jul 12, 2026 10:06 UTC',''],['Complaint submitted','Jul 12, 2026 10:05 UTC','']],
+  [['Compensation issued','Jul 18, 2026 16:45 UTC','10,725 points credited to your balance.'],['Complaint upheld','Jul 18, 2026 16:40 UTC','Seller responsibility established.'],['Seller evidence submitted','Jul 16, 2026 08:30 UTC','']],
+  [['Complaint closed','Jul 18, 2026 15:10 UTC','Insufficient evidence to establish responsibility.'],['Seller evidence submitted','Jul 16, 2026 08:30 UTC',''],['Complaint submitted','Jul 12, 2026 10:05 UTC','']],
+  [['Complaint closed','Jul 20, 2026 00:05 UTC','No response received by the deadline.'],['More information required','Jul 14, 2026 09:20 UTC',''],['Complaint submitted','Jul 12, 2026 10:05 UTC','']],
+  [['Complaint cancelled','Jul 15, 2026 13:22 UTC','Cancelled by you.'],['Complaint submitted','Jul 12, 2026 10:05 UTC','']]]},
+fr:{lang:'Français',
+ nav:['Acheter','Vendre','Mes commandes','Points','Aide'],h1:'Mes commandes',
+ tabs:['Toutes','En cours','Terminées','Remboursées'],
+ orderNo:'N° de commande :',created:'Créée le :',contact:'Contacter le vendeur',
+ dp:'Livraison',war:'Garantie',days:'jours',ended:'expirée le',paid:'Montant payé',
+ txOk:'Transaction réussie',details:'Détails de la commande',
+ submitBtn:'Déposer une réclamation',progBtn:'Suivi de la réclamation',newUp:', nouvelle mise à jour',copied:'N° de commande copié',
+ head:'Réclamation',
+ m1:'Déposer une réclamation',
+ n1:'Cette commande est hors période de garantie et le paiement a déjà été versé au vendeur.',
+ n2:'Vous pouvez néanmoins soumettre des preuves si vous estimez que le vendeur a récupéré le compte ou n\u2019a pas respecté les conditions de la transaction.',
+ n3:'Notre équipe examinera votre dossier de façon indépendante — le vendeur ne décide pas de l\u2019issue. Le dépôt d\u2019une réclamation n\u2019ouvre pas droit à un remboursement. Si elle est retenue, elle sera inscrite au dossier du vendeur et pourra affecter ses droits de vente sur iGV.',
+ sOrder:'N° de commande',sItem:'Article',sPaid:'Montant payé',sWar:'Garantie',endedOn:'Expirée le',
+ cancel:'Annuler',cont:'Continuer',detailsLink:'Détails',
+ banner:'Merci de fournir des preuves claires afin qu\u2019iGV puisse déterminer si le vendeur a enfreint les conditions de la transaction. Les e-mails officiels de l\u2019éditeur, les notifications de réinitialisation de mot de passe, les alertes de connexion et les historiques de discussion sont particulièrement utiles.',
+ fType:'Type de problème',typePh:'Sélectionnez un type de problème',
+ types:['Compte récupéré par le vendeur ou mot de passe modifié','E-mail ou méthode de connexion modifié par un tiers','Compte banni ou restreint','Le vendeur a refusé de fournir les informations promises','Autre manquement aux conditions de transaction'],
+ fD1:'Problème survenu le',fD2:'Constaté le',
+ fId:'Identifiant en jeu ou nom du personnage',idPh:'ex. 800123456 / Ashwind',
+ idHint:'Utilisé pour vérifier le compte auprès de l\u2019éditeur. N\u2019indiquez jamais de mot de passe ici.',
+ fDesc:'Décrivez ce qui s\u2019est passé',
+ descPh:'Indiquez ce qui s\u2019est passé, quand vous avez perdu l\u2019accès, ce que vous avez tenté et vos échanges avec le vendeur.',
+ fEv:'Preuves',
+ evHint:'E-mails officiels de l\u2019éditeur, notifications de réinitialisation, alertes de connexion depuis un appareil inconnu et historique de discussion avec le vendeur.<br>JPG, PNG, PDF ou MP4. 10 fichiers maximum. Images jusqu\u2019à 5 Mo, vidéos jusqu\u2019à 20 Mo.',
+ upload:'Ajouter',
+ truth:'Je certifie que les informations ci-dessus sont exactes et complètes. Je comprends que tout signalement faux ou trompeur peut entraîner des restrictions sur mon compte iGV.',
+ doSubmit:'Envoyer la réclamation',
+ sent:'Réclamation envoyée. Nous examinerons votre dossier et vous informerons de la décision.',
+ preview:'Aperçu de l\u2019état (démo)',
+ states:['Examen en cours','Informations requises','Éléments du vendeur reçus','Retenue — vendeur responsable','Clôturée — preuves insuffisantes','Clôturée — sans réponse','Clôturée — annulée par vous'],
+ notes:['Notre équipe examine le dossier. Aucune action n\u2019est requise de votre part. La plupart des dossiers sont traités sous 5 jours ouvrés.',
+  'Nous avons besoin d\u2019informations complémentaires pour terminer l\u2019examen. Merci de transmettre les éléments ci-dessous avant le <b>19 juil. 2026, 23:59 UTC</b>. Sans réponse de votre part, la réclamation sera clôturée.',
+  'Le vendeur a fourni ses éléments. Notre équipe examine désormais les deux parties. Aucune action n\u2019est requise de votre part.',
+  'Cette réclamation a été retenue. Le vendeur a été sanctionné et la décision est inscrite à son dossier.<br><br>Nous avons crédité <b>10 725 points</b> sur votre solde iGV à titre de compensation.',
+  'Les preuves disponibles n\u2019ont pas permis d\u2019établir la responsabilité du vendeur ; la réclamation n\u2019a donc pas été retenue. Le signalement reste consigné dans l\u2019historique de service du vendeur.',
+  'Cette réclamation a été clôturée car les informations demandées n\u2019ont pas été transmises avant la date limite du 19 juil. 2026, 23:59 UTC.',
+  'Vous avez annulé cette réclamation le 15 juil. 2026. Aucune sanction n\u2019a été appliquée au vendeur.'],
+ needT:'Ce qu\u2019iGV attend de vous',
+ needTxt:'Nous n\u2019avons pas pu déterminer qui a modifié les identifiants du compte. Merci de nous transmettre la notification officielle de réinitialisation envoyée par l\u2019éditeur, une capture de l\u2019alerte de connexion mentionnant l\u2019appareil inconnu, et un court enregistrement d\u2019écran de la tentative de connexion. Les exemples ci-dessous montrent ce qui est attendu.',
+ needMedia:['Réinitialisation','Alerte connexion','Tentative'],
+ sellerT:'Réponse du vendeur',
+ sellerTxt:'J\u2019ai livré le compte avec l\u2019e-mail d\u2019origine et je ne m\u2019y suis jamais reconnecté après la remise. L\u2019acheteur a confirmé la réception le 14 juin. Je joins la discussion de remise et la confirmation de dissociation de l\u2019e-mail.',
+ sellerMedia:['Discussion','Dissociation','Remise'],
+ sellerDisc:'Fourni par le vendeur. iGV n\u2019a pas vérifié ce contenu.',
+ ruleT:'Décision de l\u2019examen',
+ ruleTxt:'L\u2019éditeur a confirmé un changement de mot de passe le 9 juillet sans pouvoir en identifier l\u2019auteur. La dissociation effectuée par le vendeur est antérieure à ce changement et aucune connexion depuis ses appareils connus n\u2019a été relevée. La responsabilité n\u2019a pas pu être établie.',
+ ruleMedia:['Réponse éditeur','Journal d\u2019accès'],
+ prog:'Suivi',showAll:'Afficher les {n} mises à jour',showLess:'Réduire',
+ bCancel:'Annuler la réclamation',bClose:'Fermer',bUpload:'Envoyer des preuves',bPoints:'Voir mon solde de points',bAgain:'Signaler à nouveau',left:'{n} restantes',
+ confirmCancel:'Annuler cette réclamation ? Cette action est définitive et le vendeur ne sera pas examiné.',
+ usedAll:'Vous avez utilisé les 3 réclamations possibles pour cette commande',
+ tl:[[['Examen en cours','12 juil. 2026 10:06 UTC','Notre équipe a commencé l\u2019examen de votre dossier.'],['Réclamation déposée','12 juil. 2026 10:05 UTC','Type : compte récupéré ou mot de passe modifié']],
+  [['Informations requises','14 juil. 2026 09:20 UTC','3 éléments demandés. Avant le 19 juil. 2026.'],['Examen en cours','12 juil. 2026 10:06 UTC',''],['Réclamation déposée','12 juil. 2026 10:05 UTC','']],
+  [['Éléments du vendeur reçus','16 juil. 2026 08:30 UTC','En cours d\u2019examen par notre équipe.'],['Examen en cours','12 juil. 2026 10:06 UTC',''],['Réclamation déposée','12 juil. 2026 10:05 UTC','']],
+  [['Compensation versée','18 juil. 2026 16:45 UTC','10 725 points crédités sur votre solde.'],['Réclamation retenue','18 juil. 2026 16:40 UTC','Responsabilité du vendeur établie.'],['Éléments du vendeur reçus','16 juil. 2026 08:30 UTC','']],
+  [['Réclamation clôturée','18 juil. 2026 15:10 UTC','Preuves insuffisantes pour établir la responsabilité.'],['Éléments du vendeur reçus','16 juil. 2026 08:30 UTC',''],['Réclamation déposée','12 juil. 2026 10:05 UTC','']],
+  [['Réclamation clôturée','20 juil. 2026 00:05 UTC','Aucune réponse reçue avant la date limite.'],['Informations requises','14 juil. 2026 09:20 UTC',''],['Réclamation déposée','12 juil. 2026 10:05 UTC','']],
+  [['Réclamation annulée','15 juil. 2026 13:22 UTC','Annulée par vous.'],['Réclamation déposée','12 juil. 2026 10:05 UTC','']]]}
+};
+
+const SELLER={
+zh:{lang:'中文',
+ brandSub:'卖家中心',lvl:'信用等级 L57',shop:'Nova Trading',
+ tabs:['待发货','待买家收货','已确认收货','已完成','退款/售后','投诉订单','所有'],
+ seg:['所有','待处理','已处理'],
+ search:'搜索',searchBy:['订单编号','投诉单号','买家账号'],ph:'请输入',date:'日期',
+ sort:'排序',sorts:['举证截止最近优先','最新优先','金额从高到低'],brand:'品牌',cat:'类别',choose:'请选择',
+ doSearch:'搜索',reset:'重置',
+ orderNo:'订单编号：',buyer:'买家：',oStatus:'订单状态：',done:'已完成',oow:'质保外',log:'事件日志',
+ deliverT:'递送信息',dTime:'Delivery time',dWay:'递送方式',instant:'即时发货',
+ amtT:'金额 / 价格',noteT:'备注',shipped:'发货进度',warExp:'质保：已到期',warIn:'质保：进行中',
+ cStatus:'投诉',detailsBtn:'订单详情',viewBtn:'查看投诉详情',proveBtn:'提交举证材料',
+ dueLabel:'举证截止',filed:'已投诉',newUp:'，有更新',copied:'订单编号已复制',empty:'该筛选下暂无投诉订单',
+ title:'投诉详情',preview:'预览状态（仅演示）',
+ states:['待举证','平台审核中','投诉成立 · 已处罚','投诉不成立 · 已关闭','买家撤诉 · 已关闭','买家超时未补充 · 已关闭'],
+ notes:['该订单已超出质保期，买家提交了投诉。请在 <b>2026/07/16 09:20 UTC</b> 前提交你的说明与凭证。<span class="cd">剩 41 小时</span><br>若未在期限内提交，我们将基于现有材料完成审核。',
+  '平台正在核对双方材料，期间无需其他操作。审核可能需要一段时间，结果会通过站内信通知你。',
+  '经核实，该投诉成立。相关处罚已执行，明细见下方。若你认为判定有误，可在 <b>2026/07/25</b> 前提交一次申诉。',
+  '现有证据不足以认定你的责任，该投诉未成立，未对你作出任何处罚。该记录会保留在服务档案中，不影响你的信用分与等级。',
+  '买家已撤销该投诉，未对你作出任何处罚。',
+  '该投诉已关闭，未对你作出任何处罚。'],
+ sOrder:'订单编号',sItem:'商品',sAmt:'订单金额',sWar:'质保',sBuyer:'买家',warVal:'14 天（已到期）',
+ bcT:'买家投诉内容',bcType:'问题类型',bcWhen:'异常发生',
+ bcTypeVal:'账号被找回或密码被修改',bcWhenVal:'2026/07/09',
+ bcTxt:'7 月 9 日晚我无法登录该账号，提示密码错误。随后收到游戏方的密码重置邮件，重置来源不是我本人。购买后我已按平台指引更换过邮箱和密码，期间未把账号借给任何人，也未二次转卖。',
+ bcMedia:['重置邮件','登录报错','异地登录'],
+ bcDisc:'由买家提交，平台尚未核实。请勿据此在站外联系买家私下处理，相关行为会被记录。',
+ myT:'我提交的举证',
+ myTxt:'该账号交割时已完成原邮箱解绑，交付后我未再登录过。附交割聊天记录、解绑确认邮件与交付录屏。买家在 6 月 14 日已确认收货，此后一个月内未提出任何异常。',
+ myMedia:['交割聊天','解绑确认','交付录屏'],
+ ruleT:'判定说明',
+ upheldTxt:'游戏方回执显示 7 月 9 日的找回申诉由与你交割前所留原始邮箱发起，且该邮箱在交割清单中未向买家披露。据此认定卖家责任成立。',
+ upheldMedia:['厂商回执'],
+ clearTxt:'游戏方确认 7 月 9 日发生密码变更，但无法定位发起方。你的解绑记录早于该次变更，且未发现你的常用设备登录记录，无法认定你的责任。',
+ penT:'处罚明细',penAmt:'扣款金额',penCalc:'计算方式',penCalcV:'订单金额 50%（上限）',penScore:'订单信用分',penScoreV:'置为 0',penTime:'执行时间',
+ penNote:'扣款已从账户可用余额中划扣。若余额不足，账户余额将为负数并暂停提现，直至补齐。信用分下降可能影响你的等级与付费质保挂载资格。',
+ formT:'提交你的举证',fTxt:'说明',
+ fTxtPh:'请说明交割过程、是否保留原始绑定信息、交付后是否再登录过该账号，以及你认为异常的原因。',
+ fEv:'凭证',evHint:'交割聊天记录、原邮箱解绑确认、交付录屏、游戏方回执等。JPG、PNG、PDF 或 MP4，最多 10 个文件。',
+ upload:'上传',
+ truth:'我确认以上信息真实完整，并知悉提供虚假材料将影响账号信用与销售权限。',
+ prog:'处理记录',showAll:'展开全部 {n} 条记录',showLess:'收起',
+ bClose:'关闭',bSubmit:'提交举证',bAppeal:'提交申诉',
+ sent:'举证已提交，平台会在核对后通知你结果',appealToast:'申诉表单会在此打开，仅可提交一次',
+ tl:[[['等待你提交举证','2026/07/14 09:20 UTC','截止 2026/07/16 09:20 UTC'],['买家提交投诉','2026/07/12 10:05 UTC','问题类型：账号被找回或密码被修改']],
+  [['平台审核中','2026/07/17 10:00 UTC','双方材料核对中。'],['举证已提交','2026/07/14 15:42 UTC','3 个文件已收到。'],['买家提交投诉','2026/07/12 10:05 UTC','']],
+  [['处罚已执行','2026/07/18 16:45 UTC','扣款 $107.25，该笔订单信用分置为 0。'],['投诉成立','2026/07/18 16:40 UTC','认定卖家责任成立。'],['举证已提交','2026/07/14 15:42 UTC','']],
+  [['投诉关闭','2026/07/18 15:10 UTC','证据不足，未认定卖家责任。'],['举证已提交','2026/07/14 15:42 UTC',''],['买家提交投诉','2026/07/12 10:05 UTC','']],
+  [['买家撤诉','2026/07/15 13:22 UTC','由买家主动撤销。'],['买家提交投诉','2026/07/12 10:05 UTC','']],
+  [['投诉关闭','2026/07/20 00:05 UTC','未对你作出处罚。'],['举证已提交','2026/07/14 15:42 UTC',''],['买家提交投诉','2026/07/12 10:05 UTC','']]]},
+en:{lang:'English',
+ brandSub:'Seller center',lvl:'Seller level L57',shop:'Nova Trading',
+ tabs:['To ship','Awaiting receipt','Receipt confirmed','Completed','Refund / after-sales','Complaints','All'],
+ seg:['All','To handle','Handled'],
+ search:'Search',searchBy:['Order no.','Complaint no.','Buyer'],ph:'Enter a value',date:'Date',
+ sort:'Sort',sorts:['Response deadline first','Newest first','Highest amount first'],brand:'Brand',cat:'Category',choose:'Select',
+ doSearch:'Search',reset:'Reset',
+ orderNo:'Order no.:',buyer:'Buyer:',oStatus:'Order status:',done:'Completed',oow:'Out of warranty',log:'Event log',
+ deliverT:'Delivery',dTime:'Delivery time',dWay:'Method',instant:'Instant delivery',
+ amtT:'Amount / price',noteT:'Notes',shipped:'Delivery progress',warExp:'Warranty: ended',warIn:'Warranty: active',
+ cStatus:'Complaint',detailsBtn:'Order details',viewBtn:'View complaint',proveBtn:'Submit your response',
+ dueLabel:'Response due',filed:'Complaint filed',newUp:', new update',copied:'Order number copied',empty:'No complaints match this filter',
+ title:'Complaint detail',preview:'Preview state (demo only)',
+ states:['Response required','Under review','Upheld — penalty applied','Not upheld — closed','Buyer cancelled — closed','Closed — no penalty'],
+ notes:['This order is outside the warranty period and the buyer has filed a complaint. Please submit your explanation and evidence before <b>Jul 16, 2026 09:20 UTC</b>. <span class="cd">41 hours left</span><br>If you do not respond in time, we will complete the review using the available evidence.',
+  'We are comparing both sides. No further action is needed. The review may take some time — we will notify you of the outcome.',
+  'This complaint has been upheld. The penalty below has been applied. If you believe the decision is wrong, you may submit one appeal before <b>Jul 25, 2026</b>.',
+  'The available evidence was not enough to establish your responsibility. The complaint was not upheld and no penalty was applied. The record is kept in your service history and does not affect your credit score or level.',
+  'The buyer cancelled this complaint. No penalty was applied.',
+  'This complaint has been closed. No penalty was applied.'],
+ sOrder:'Order no.',sItem:'Item',sAmt:'Order amount',sWar:'Warranty',sBuyer:'Buyer',warVal:'14 days (ended)',
+ bcT:'Buyer complaint',bcType:'Issue type',bcWhen:'Problem occurred',
+ bcTypeVal:'Account recovered or password changed',bcWhenVal:'Jul 09, 2026',
+ bcTxt:'On the evening of Jul 9 I could not log in — the password was rejected. I then received a password reset email from the publisher that I did not request. After purchase I changed the email and password as instructed, never lent the account to anyone, and never resold it.',
+ bcMedia:['Reset email','Login error','Unknown login'],
+ bcDisc:'Submitted by the buyer. iGV has not verified this content. Do not use it to contact the buyer off-platform — such contact is logged.',
+ myT:'Your response',
+ myTxt:'The original email was unbound at handover and I never logged in afterwards. Attached are the handover chat, the unbinding confirmation and the delivery recording. The buyer confirmed receipt on Jun 14 and raised nothing for a month.',
+ myMedia:['Handover chat','Unbinding','Recording'],
+ ruleT:'Decision',
+ upheldTxt:'The publisher response shows the Jul 9 recovery request originated from the original email you held before handover, and that email was not disclosed to the buyer in the handover list. Seller responsibility is established.',
+ upheldMedia:['Publisher reply'],
+ clearTxt:'The publisher confirmed a password change on Jul 9 but could not identify who initiated it. Your unbinding record predates the change and no login from your known devices was found. Responsibility could not be attributed to you.',
+ penT:'Penalty detail',penAmt:'Amount deducted',penCalc:'Calculation',penCalcV:'50% of order amount (cap)',penScore:'Order credit score',penScoreV:'Reset to 0',penTime:'Applied at',
+ penNote:'The amount was deducted from your available balance. If the balance is insufficient it will go negative and withdrawals are suspended until it is cleared. A lower credit score may affect your level and your eligibility to offer paid warranty.',
+ formT:'Submit your response',fTxt:'Explanation',
+ fTxtPh:'Describe the handover, whether you kept any original binding information, whether you logged in after delivery, and why you believe the claim is incorrect.',
+ fEv:'Evidence',evHint:'Handover chat records, unbinding confirmation, delivery recording, publisher responses. JPG, PNG, PDF or MP4. Up to 10 files.',
+ upload:'Upload',
+ truth:'I confirm the information above is true and complete. I understand that false evidence will affect my account credit and selling privileges.',
+ prog:'Case history',showAll:'Show all {n} entries',showLess:'Show less',
+ bClose:'Close',bSubmit:'Submit response',bAppeal:'Submit appeal',
+ sent:'Response submitted. We will notify you once the review is complete.',appealToast:'The appeal form would open here — one submission only',
+ tl:[[['Awaiting your response','Jul 14, 2026 09:20 UTC','Due Jul 16, 2026 09:20 UTC'],['Buyer filed a complaint','Jul 12, 2026 10:05 UTC','Issue type: account recovered or password changed']],
+  [['Under review','Jul 17, 2026 10:00 UTC','Both sides are being compared.'],['Response submitted','Jul 14, 2026 15:42 UTC','3 files received.'],['Buyer filed a complaint','Jul 12, 2026 10:05 UTC','']],
+  [['Penalty applied','Jul 18, 2026 16:45 UTC','$107.25 deducted, order credit score reset to 0.'],['Complaint upheld','Jul 18, 2026 16:40 UTC','Seller responsibility established.'],['Response submitted','Jul 14, 2026 15:42 UTC','']],
+  [['Complaint closed','Jul 18, 2026 15:10 UTC','Insufficient evidence, responsibility not attributed.'],['Response submitted','Jul 14, 2026 15:42 UTC',''],['Buyer filed a complaint','Jul 12, 2026 10:05 UTC','']],
+  [['Buyer cancelled','Jul 15, 2026 13:22 UTC','Cancelled by the buyer.'],['Buyer filed a complaint','Jul 12, 2026 10:05 UTC','']],
+  [['Complaint closed','Jul 20, 2026 00:05 UTC','No penalty was applied.'],['Response submitted','Jul 14, 2026 15:42 UTC',''],['Buyer filed a complaint','Jul 12, 2026 10:05 UTC','']]]}
+};
+
+let view='buyer', lang={buyer:'en',seller:'zh'}, sellerFilter='todo', sellerTab='complaint';
+let bOrders,sOrders,act=null,step=0,tlOpen=false,files=[];
+
+function seed(){
+ bOrders=[
+  {id:'lol',title:'League of Legends — Account',fr:'League of Legends — Compte',no:'SO2061658855472291842',
+   created:'Jun 02, 2026 11:59:10',qty:1,paid:'$193.08',war:'14',ended:'Jun 16, 2026',win:'open',c:null},
+  {id:'gi',title:'Genshin Impact — Account',fr:'Genshin Impact — Compte',no:'SO2058847362091847561',
+   created:'May 18, 2026 20:14:02',qty:1,paid:'$214.50',war:'14',ended:'Jun 01, 2026',win:'open',
+   c:{state:1,unread:true,left:2}},
+  {id:'val',title:'Valorant — Account',fr:'Valorant — Compte',no:'SO2049921047733610285',
+   created:'Feb 09, 2026 08:41:37',qty:1,paid:'$78.20',war:'14',ended:'Feb 23, 2026',win:'expired',c:null}];
+ sOrders=[
+  {id:'a',t:'11:23:33 2026/07/12',no:'SO2058847362091847561',buyer:'ES23w***',zh:'原神 · AR60 账号',en:'Genshin Impact · AR60 account',
+   price:'$214.50',qty:1,dtime:'5 Min',oow:1,c:{state:0,unread:true,due:'2026/07/16 09:20 UTC'}},
+  {id:'b',t:'09:02:16 2026/07/05',no:'SO2057114488210035772',buyer:'Kr9v2***',zh:'英雄联盟 · 白金账号',en:'League of Legends · Platinum account',
+   price:'$189.00',qty:1,dtime:'8 Min',oow:1,c:{state:1,unread:false,due:'—'}},
+  {id:'c',t:'16:47:05 2026/06/21',no:'SO2054003917740028841',buyer:'Mz71p***',zh:'瓦罗兰特 · 全皮肤账号',en:'Valorant · full skin account',
+   price:'$76.00',qty:1,dtime:'5 Min',oow:1,c:{state:2,unread:true,due:'—'}},
+  {id:'d',t:'20:15:44 2026/07/28',no:'SO2062210044897130562',buyer:'Ln4t8***',zh:'永劫无间 · 高段账号',en:'Naraka · high rank account',
+   price:'$142.00',qty:1,dtime:'3 Min',oow:0,c:null},
+  {id:'e',t:'14:38:02 2026/07/26',no:'SO2061904471120388217',buyer:'Qp0s5***',zh:'第五人格 · 全角色账号',en:'Identity V · all character account',
+   price:'$58.00',qty:1,dtime:'6 Min',oow:0,c:null}];
+}
+seed();
+const B=function(){return BUYER[lang.buyer]};
+const S=function(){return SELLER[lang.seller]};
+const fill=(s,n)=>s.replace('{n}',n);
+const esc=s=>String(s).replace(/'/g,"\\'");
+
+function toast(t){const e=document.getElementById('toast');e.innerHTML=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+function closeM(){document.getElementById('mask').classList.remove('on')}
+function openM(){document.getElementById('mask').classList.add('on')}
+document.getElementById('mask').onclick=e=>{if(e.target.id==='mask')closeM()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+function cp(n,msg){navigator.clipboard&&navigator.clipboard.writeText(n);toast(msg)}
+
+function setView(v){view=v;document.body.dataset.view=v;
+ document.getElementById('vb').classList.toggle('on',v==='buyer');
+ document.getElementById('vs').classList.toggle('on',v==='seller');
+ closeM();renderLangs();render()}
+function setLang(l){lang[view]=l;closeM();renderLangs();render()}
+function renderLangs(){
+ const opts=view==='buyer'?[['en',BUYER.en.lang],['fr',BUYER.fr.lang]]:[['zh',SELLER.zh.lang],['en',SELLER.en.lang]];
+ document.getElementById('langs').innerHTML=opts.map(o=>
+  '<button class="lbtn '+(lang[view]===o[0]?'on':'')+'" onclick="setLang(\''+o[0]+'\')">'+o[1]+'</button>').join('');
+}
+function render(){view==='buyer'?renderBuyer():renderSeller()}
+
+function renderBuyer(){
+ const t=B();
+ document.getElementById('app').innerHTML=
+ '<div class="top"><div class="top-in"><span class="logo">iGV</span>'+
+ '<nav class="nav">'+t.nav.map((n,i)=>'<span class="'+(i===2?'on':'')+'">'+n+'</span>').join('')+'</nav>'+
+ '<div class="who"><div class="avatar">KL</div></div></div></div>'+
+ '<div class="wrap"><h1>'+t.h1+'</h1>'+
+ '<div class="plain-tabs">'+t.tabs.map((x,i)=>'<div class="tab '+(i===0?'on':'')+'">'+x+'</div>').join('')+'</div>'+
+ '<div id="list">'+bOrders.map(o=>bCard(o,t)).join('')+'</div></div>';
+}
+function bTitle(o){return lang.buyer==='fr'?o.fr:o.title}
+function bCard(o,t){
+ let a='';
+ if(o.c)a='<div class="bw"><button class="btn" onclick="openProgress(\''+o.id+'\')">'+t.progBtn+(o.c.unread?'<span class="sr">'+t.newUp+'</span>':'')+'</button>'+(o.c.unread?'<span class="dot"></span>':'')+'</div>';
+ else if(o.win==='open')a='<button class="btn" onclick="openSubmit(\''+o.id+'\')">'+t.submitBtn+'</button>';
+ return '<div class="order"><div class="o-hd">'+
+  '<span>'+t.orderNo+'</span><b>'+o.no+'</b>'+
+  '<button class="ic" aria-label="copy" onclick="cp(\''+o.no+'\',\''+esc(t.copied)+'\')">'+I.copy+'</button>'+
+  '<span>'+t.created+' '+o.created+'</span>'+
+  '<span class="contact" style="margin-left:auto">'+I.mail+' '+t.contact+'</span></div>'+
+  '<div class="o-bd"><div class="thumb">'+I.game+'</div>'+
+  '<div class="col c0 item"><h3>'+bTitle(o)+'</h3>'+
+  '<p style="margin:4px 0 0;font-size:13px;color:var(--ink2)">'+t.dp+': <em>'+o.qty+' / '+o.qty+'</em> · '+t.war+': '+o.war+' '+t.days+' ('+t.ended+' '+o.ended+')</p></div>'+
+  '<div class="paid"><span>'+t.paid+'</span><b>'+o.paid+'</b></div></div>'+
+  '<div class="o-ft"><span class="status">'+t.txOk+'</span>'+
+  '<div class="acts">'+a+'<button class="btn">'+t.details+'</button></div></div></div>';
+}
+
+function openSubmit(id){act=bOrders.find(o=>o.id===id);step=1;files=[];drawSubmit();openM()}
+function drawSubmit(){
+ const t=B(),o=act;
+ document.getElementById('m-title').textContent=t.m1;
+ if(step===1){
+  document.getElementById('m-body').innerHTML=
+   '<div class="sum"><div><span>'+t.sOrder+'</span><b>'+o.no+'</b></div>'+
+   '<div><span>'+t.sItem+'</span><b>'+bTitle(o)+'</b></div>'+
+   '<div><span>'+t.sPaid+'</span><b>'+o.paid+'</b></div>'+
+   '<div><span>'+t.sWar+'</span><b style="color:var(--amber-ink)">'+t.endedOn+' '+o.ended+'</b></div></div>'+
+   '<div class="note warn" style="margin-bottom:0"><p>'+t.n1+'</p><p>'+t.n2+'</p><p>'+t.n3+'</p></div>';
+  document.getElementById('m-ft').innerHTML=
+   '<button class="btn" onclick="closeM()">'+t.cancel+'</button><button class="btn pri" onclick="step=2;drawSubmit()">'+t.cont+'</button>';
+  return;
+ }
+ document.getElementById('m-body').innerHTML=
+  '<div class="note info">'+t.banner+'</div>'+
+  '<div class="sum-line"><span>'+o.no.slice(0,7)+'…'+o.no.slice(-4)+' · '+bTitle(o)+' · '+o.paid+'</span><button type="button">'+t.detailsLink+'</button></div>'+
+  '<div class="field"><label><span class="req">*</span> '+t.fType+'</label>'+
+  '<select id="f-type" style="width:100%"><option value="">'+t.typePh+'</option>'+t.types.map(x=>'<option>'+x+'</option>').join('')+'</select></div>'+
+  '<div class="two"><div class="field"><label><span class="req">*</span> '+t.fD1+'</label><input type="date" id="f-d1" style="width:100%"></div>'+
+  '<div class="field"><label><span class="req">*</span> '+t.fD2+'</label><input type="date" id="f-d2" style="width:100%"></div></div>'+
+  '<div class="field"><label><span class="req">*</span> '+t.fId+'</label>'+
+  '<input type="text" id="f-id" style="width:100%" placeholder="'+t.idPh+'"><p class="hint">'+t.idHint+'</p></div>'+
+  '<div class="field"><label><span class="req">*</span> '+t.fDesc+'</label>'+
+  '<textarea id="f-desc" maxlength="500" placeholder="'+t.descPh+'"></textarea>'+
+  '<p class="count"><span id="f-n">0</span> / 500</p></div>'+
+  '<div class="field"><label><span class="req">*</span> '+t.fEv+'</label>'+
+  '<div class="files" id="f-files"></div><p class="hint">'+t.evHint+'</p></div>'+
+  '<div class="check"><input type="checkbox" id="f-ok"><label for="f-ok">'+t.truth+'</label></div>';
+ document.getElementById('m-ft').innerHTML=
+  '<button class="btn" onclick="closeM()">'+t.cancel+'</button><button class="btn pri" id="f-do" disabled>'+t.doSubmit+'</button>';
+ renderFiles('f-files',t.upload,'bVal');
+ ['f-type','f-d1','f-d2','f-id','f-ok'].forEach(k=>{const e=document.getElementById(k);e.oninput=bVal;e.onchange=bVal});
+ const d=document.getElementById('f-desc');
+ d.oninput=function(){document.getElementById('f-n').textContent=d.value.length;bVal()};
+ document.getElementById('f-do').onclick=function(){
+  act.c={state:0,unread:false,left:2};closeM();render();toast(t.sent)};
+}
+function bVal(){
+ const g=id=>document.getElementById(id);
+ if(!g('f-do'))return;
+ g('f-do').disabled=!(g('f-type').value&&g('f-d1').value&&g('f-d2').value&&g('f-id').value.trim()
+  &&g('f-desc').value.trim().length>=50&&files.length>0&&g('f-ok').checked);
+}
+
+function openProgress(id){act=bOrders.find(o=>o.id===id);act.c.unread=false;tlOpen=false;drawProgress();render();openM()}
+function drawProgress(){
+ const t=B(),o=act,st=act.c.state,tone=TONE_B[st];
+ document.getElementById('m-title').innerHTML=t.head+' <span class="chip '+tone+'">'+t.states[st]+'</span>';
+ let blk='';
+ if(st===1)blk=panel(t.needT,'Jul 14, 2026 09:20 UTC',t.needTxt,t.needMedia.map((m,i)=>[i===2?'vid':'img',m]));
+ if(st===2)blk=panel(t.sellerT,'Jul 16, 2026 08:30 UTC',t.sellerTxt,t.sellerMedia.map((m,i)=>[i===2?'vid':'img',m]),t.sellerDisc);
+ if(st===4)blk=panel(t.ruleT,'Jul 18, 2026 15:10 UTC',t.ruleTxt,t.ruleMedia.map(m=>['img',m]));
+ document.getElementById('m-body').innerHTML=
+  '<div class="demo"><span>'+t.preview+'</span>'+
+  '<select onchange="act.c.state=+this.value;tlOpen=false;drawProgress()">'+
+  t.states.map((s,i)=>'<option value="'+i+'" '+(i===st?'selected':'')+'>'+s+'</option>').join('')+'</select></div>'+
+  '<div class="note '+tone+'">'+t.notes[st]+'</div>'+blk+
+  '<div class="sum"><div><span>'+t.sOrder+'</span><b>'+o.no+'</b></div>'+
+  '<div><span>'+t.sItem+'</span><b>'+bTitle(o)+'</b></div>'+
+  '<div><span>'+t.sPaid+'</span><b>'+o.paid+'</b></div>'+
+  '<div><span>'+t.sWar+'</span><b style="color:var(--ink2)">'+t.endedOn+' '+o.ended+'</b></div></div>'+
+  timeline(t.tl[st],t.prog,t.showAll,t.showLess,'drawProgress()');
+ const btn={
+  cancel:'<button class="btn quiet" onclick="bCancelC()">'+t.bCancel+'</button>',
+  close:'<button class="btn" onclick="closeM()">'+t.bClose+'</button>',
+  upload:'<button class="btn pri" onclick="toast(\''+esc(t.bUpload)+'\')">'+t.bUpload+'</button>',
+  points:'<button class="btn pri" onclick="toast(\''+esc(t.bPoints)+'\')">'+t.bPoints+'</button>',
+  again:'<div class="bw"><button class="btn pri" onclick="bAgain()">'+t.bAgain+'</button><span class="corner">'+fill(t.left,o.c.left)+'</span></div>'};
+ const map=[['cancel','close'],['cancel','close','upload'],['cancel','close'],
+  ['close','points'],['close','again'],['close','again'],['close','again']];
+ document.getElementById('m-ft').innerHTML=map[st].map(k=>btn[k]).join('');
+}
+function bCancelC(){const t=B();if(!confirm(t.confirmCancel))return;act.c.state=6;tlOpen=false;drawProgress()}
+function bAgain(){const t=B();if(act.c.left<=0){toast(t.usedAll);return}act.c.left--;openSubmit(act.id)}
+
+function renderSeller(){
+ const t=S(),todo=o=>o.c&&o.c.state===0,n=sOrders.filter(todo).length;
+ let list;
+ if(sellerTab==='all')list=sOrders;
+ else list=sOrders.filter(o=>o.c).filter(o=>sellerFilter==='all'?1:sellerFilter==='todo'?todo(o):!todo(o));
+ const tabHtml=t.tabs.map((x,i)=>{
+  const clickable=(i===5||i===6);
+  const on=(i===5&&sellerTab==='complaint')||(i===6&&sellerTab==='all');
+  const badge=i===0?'<b>13</b>':i===4?'<b>1</b>':(i===5&&n?'<b>'+n+'</b>':'');
+  return '<div class="tab '+(on?'on':'')+' '+(clickable?'':'off')+'"'+
+   (clickable?' onclick="sellerTab=\''+(i===5?'complaint':'all')+'\';render()"':'')+'>'+x+badge+'</div>';
+ }).join('');
+ const filterHtml=sellerTab==='complaint'
+  ?'<div class="filters"><div class="seg">'+t.seg.map((x,i)=>{const f=['all','todo','done'][i];
+    return '<button class="'+(sellerFilter===f?'on':'')+'" onclick="sellerFilter=\''+f+'\';render()">'+x+'</button>'}).join('')+'</div>'+
+   '<div class="row"><label>'+t.search+'</label>'+
+   '<select>'+t.searchBy.map(x=>'<option>'+x+'</option>').join('')+'</select>'+
+   '<input type="text" style="width:260px" placeholder="'+t.ph+'">'+
+   '<label style="margin-left:10px">'+t.date+'</label><input type="date"><span style="color:var(--ink3)">—</span><input type="date"></div>'+
+   '<div class="row"><label>'+t.sort+'</label><select>'+t.sorts.map(x=>'<option>'+x+'</option>').join('')+'</select>'+
+   '<label style="margin-left:10px">'+t.brand+'</label><select><option>'+t.choose+'</option></select>'+
+   '<label style="margin-left:10px">'+t.cat+'</label><select><option>'+t.choose+'</option></select>'+
+   '<div style="margin-left:auto;display:flex;gap:10px"><button class="btn pri">'+t.doSearch+'</button><button class="btn">'+t.reset+'</button></div></div></div>'
+  :'<div class="filters"><div class="row"><label>'+t.search+'</label>'+
+   '<select>'+t.searchBy.map(x=>'<option>'+x+'</option>').join('')+'</select>'+
+   '<input type="text" style="width:260px" placeholder="'+t.ph+'">'+
+   '<label style="margin-left:10px">'+t.sort+'</label><select>'+t.sorts.map(x=>'<option>'+x+'</option>').join('')+'</select>'+
+   '<div style="margin-left:auto;display:flex;gap:10px"><button class="btn pri">'+t.doSearch+'</button><button class="btn">'+t.reset+'</button></div></div></div>';
+ document.getElementById('app').innerHTML=
+ '<div class="top"><div class="top-in"><span class="logo">iGV<em>'+t.brandSub+'</em></span>'+
+ '<div class="who"><span class="lv">'+t.lvl+'</span><span>'+t.shop+'</span></div></div></div>'+
+ '<div class="wrap"><div class="board"><div class="tabs">'+tabHtml+'</div>'+filterHtml+'</div>'+
+ (list.map(o=>sCard(o,t)).join('')||'<div class="order" style="padding:48px;text-align:center;color:var(--ink3)">'+t.empty+'</div>')+
+ '</div>';
+}
+function sTitle(o){return lang.seller==='zh'?o.zh:o.en}
+function sCard(o,t){
+ let chip='',a='';
+ if(o.c){
+  const st=o.c.state,isTodo=st===0,degraded=(sellerTab==='all'&&!isTodo);
+  chip='<span class="st">'+t.cStatus+'</span>'+
+   (isTodo?'<span class="chip warn">'+t.dueLabel+' '+o.c.due+'</span>'
+    :degraded?'<span class="chip mute">'+t.filed+'</span>'
+    :'<span class="chip '+TONE_S[st]+'">'+t.states[st]+'</span>');
+  a=isTodo
+   ?'<div class="bw"><button class="btn pri" onclick="openS(\''+o.id+'\')">'+t.proveBtn+'</button>'+(o.c.unread?'<span class="dot"></span>':'')+'</div>'
+   :'<div class="bw"><button class="btn" onclick="openS(\''+o.id+'\')">'+t.viewBtn+(o.c.unread?'<span class="sr">'+t.newUp+'</span>':'')+'</button>'+(o.c.unread?'<span class="dot"></span>':'')+'</div>';
+ }
+ return '<div class="order"><div class="o-hd">'+
+  '<span>'+o.t+'</span><span>'+t.orderNo+'<b>'+o.no+'</b></span>'+
+  '<button class="ic" aria-label="copy" onclick="cp(\''+o.no+'\',\''+esc(t.copied)+'\')">'+I.copy+'</button>'+
+  '<span>'+t.buyer+'<b>'+o.buyer+'</b></span><button class="ic" aria-label="chat">'+I.chat+'</button>'+
+  '<div class="right"><span>'+t.oStatus+'<b style="color:#3E63DD">'+t.done+'</b></span>'+
+  (o.oow?'<span class="tag">'+t.oow+'</span>':'')+'<span class="lnk">'+t.log+'</span></div></div>'+
+  '<div class="o-bd"><div class="thumb">'+I.game+'</div>'+
+  '<div class="col c1"><h3>'+sTitle(o)+'</h3></div>'+
+  '<div class="col c2"><dt>'+t.deliverT+'</dt><dd>'+t.dTime+': '+o.dtime+'</dd><dd>'+t.dWay+': '+t.instant+'</dd></div>'+
+  '<div class="col c3"><dt>'+t.amtT+'</dt><dd>x'+o.qty+'</dd><dd><b>'+o.price+'</b></dd></div>'+
+  '<div class="col c3"><dt>'+t.noteT+'</dt><dd>'+t.shipped+': '+o.qty+' / '+o.qty+'</dd><dd>'+(o.oow?t.warExp:t.warIn)+'</dd></div></div>'+
+  '<div class="o-ft">'+chip+'<div class="acts">'+a+'<button class="btn">'+t.detailsBtn+'</button></div></div></div>';
+}
+function openS(id){act=sOrders.find(o=>o.id===id);act.c.unread=false;tlOpen=false;files=[];drawS();render();openM()}
+function drawS(){
+ const t=S(),o=act,st=o.c.state,tone=TONE_S[st];
+ document.getElementById('m-title').innerHTML=t.title+' <span class="chip '+tone+'">'+t.states[st]+'</span>';
+ let h='<div class="demo"><span>'+t.preview+'</span>'+
+  '<select onchange="act.c.state=+this.value;tlOpen=false;files=[];drawS();render()">'+
+  t.states.map((s,i)=>'<option value="'+i+'" '+(i===st?'selected':'')+'>'+s+'</option>').join('')+'</select></div>'+
+  '<div class="note '+tone+'">'+t.notes[st]+'</div>'+
+  '<div class="sum"><div><span>'+t.sOrder+'</span><b>'+o.no+'</b></div>'+
+  '<div><span>'+t.sItem+'</span><b>'+sTitle(o)+'</b></div>'+
+  '<div><span>'+t.sAmt+'</span><b>'+o.price+'</b></div>'+
+  '<div><span>'+t.sWar+'</span><b style="color:var(--ink2)">'+t.warVal+'</b></div>'+
+  '<div><span>'+t.sBuyer+'</span><b>'+o.buyer+'</b></div></div>';
+
+ h+='<div class="panel"><div class="panel-hd"><strong>'+t.bcT+'</strong><time>2026/07/12 10:05 UTC</time></div>'+
+  '<div class="kv"><span>'+t.bcType+'</span><div>'+t.bcTypeVal+'</div></div>'+
+  '<div class="kv"><span>'+t.bcWhen+'</span><div>'+t.bcWhenVal+'</div></div>'+
+  '<p class="body">'+t.bcTxt+'</p>'+
+  '<div class="media">'+t.bcMedia.map(m=>tile('img',m)).join('')+'</div>'+
+  '<p class="disc">'+t.bcDisc+'</p></div>';
+
+ if(st===2)h+=panel(t.ruleT,'2026/07/18 16:40 UTC',t.upheldTxt,t.upheldMedia.map(m=>['img',m]));
+ if(st===3)h+=panel(t.ruleT,'2026/07/18 15:10 UTC',t.clearTxt,[]);
+ if(st===2)h+='<div class="pen"><strong>'+t.penT+'</strong>'+
+   '<div><span>'+t.penAmt+'</span><b>$107.25</b></div>'+
+   '<div><span>'+t.penCalc+'</span><b>'+t.penCalcV+'</b></div>'+
+   '<div><span>'+t.penScore+'</span><b>'+t.penScoreV+'</b></div>'+
+   '<div><span>'+t.penTime+'</span><b>2026/07/18 16:45 UTC</b></div>'+
+   '<p>'+t.penNote+'</p></div>';
+ if(st===1||st===2||st===3||st===5)h+=panel(t.myT,'2026/07/14 15:42 UTC',t.myTxt,t.myMedia.map((m,i)=>[i===2?'vid':'img',m]));
+
+ if(st===0)h+='<div class="panel" style="border-color:var(--brand)">'+
+   '<div class="panel-hd"><strong>'+t.formT+'</strong></div>'+
+   '<div class="field"><label><span class="req">*</span> '+t.fTxt+'</label>'+
+   '<textarea id="g-txt" maxlength="800" placeholder="'+t.fTxtPh+'"></textarea>'+
+   '<p class="count"><span id="g-n">0</span> / 800</p></div>'+
+   '<div class="field"><label><span class="req">*</span> '+t.fEv+'</label>'+
+   '<div class="files" id="g-files"></div><p class="hint">'+t.evHint+'</p></div>'+
+   '<div class="check"><input type="checkbox" id="g-ok"><label for="g-ok">'+t.truth+'</label></div></div>';
+
+ h+=timeline(t.tl[st],t.prog,t.showAll,t.showLess,'drawS()');
+ document.getElementById('m-body').innerHTML=h;
+
+ const btn={close:'<button class="btn" onclick="closeM()">'+t.bClose+'</button>',
+  submit:'<button class="btn pri" id="g-do" disabled>'+t.bSubmit+'</button>',
+  appeal:'<button class="btn pri" onclick="toast(\''+esc(t.appealToast)+'\')">'+t.bAppeal+'</button>'};
+ const map=[['close','submit'],['close'],['close','appeal'],['close'],['close'],['close']];
+ document.getElementById('m-ft').innerHTML=map[st].map(k=>btn[k]).join('');
+
+ if(st===0){renderFiles('g-files',t.upload,'sVal');
+  const T=document.getElementById('g-txt'),K=document.getElementById('g-ok');
+  T.oninput=function(){document.getElementById('g-n').textContent=T.value.length;sVal()};
+  K.onchange=sVal;
+  document.getElementById('g-do').onclick=function(){act.c.state=1;tlOpen=false;drawS();render();toast(t.sent)};
+ }
+}
+function sVal(){const T=document.getElementById('g-txt'),K=document.getElementById('g-ok'),D=document.getElementById('g-do');
+ if(!T||!D)return;D.disabled=!(T.value.trim().length>=30&&files.length>0&&K.checked)}
+
+function panel(title,date,txt,media,disc){
+ return '<div class="panel"><div class="panel-hd"><strong>'+title+'</strong><time>'+date+'</time></div>'+
+  '<p class="body">'+txt+'</p>'+
+  (media&&media.length?'<div class="media">'+media.map(m=>tile(m[0],m[1])).join('')+'</div>':'')+
+  (disc?'<p class="disc">'+disc+'</p>':'')+'</div>';
+}
+function timeline(tl,label,showAll,showLess,cb){
+ const list=tlOpen?tl:tl.slice(0,2);
+ return '<p class="tl-h">'+label+'</p>'+list.map((e,i)=>'<div class="tl-row">'+
+   '<div class="tl-rail"><div class="tl-dot '+(i===0?'now':'')+'"></div>'+(i===list.length-1?'':'<div class="tl-bar"></div>')+'</div>'+
+   '<div class="tl-bd" '+(i===list.length-1?'style="padding-bottom:0"':'')+'><strong>'+e[0]+'</strong><time>'+e[1]+'</time>'+(e[2]?'<p>'+e[2]+'</p>':'')+'</div>'+
+  '</div>').join('')
+  +(tl.length>2?'<button class="tl-more" onclick="tlOpen=!tlOpen;'+cb+'">'+(tlOpen?showLess:fill(showAll,tl.length))+'</button>':'');
+}
+function renderFiles(boxId,label,vn){
+ const box=document.getElementById(boxId);if(!box)return;
+ box.innerHTML=files.map((f,i)=>'<div class="file">'+(f.k==='vid'?I.vid:I.img)+'<span>'+f.n+'</span><button aria-label="remove" onclick="rmFile('+i+',\''+boxId+'\',\''+esc(label)+'\',\''+vn+'\')">&times;</button></div>').join('')
+  +(files.length<10?'<button class="drop" onclick="addFile(\''+boxId+'\',\''+esc(label)+'\',\''+vn+'\')">'+I.plus+label+'</button>':'');
+ window[vn]();
+}
+function addFile(box,label,vn){const n=files.length+1;files.push({k:n%3===0?'vid':'img',n:'file_'+n+'.'+(n%3===0?'mp4':'png')});renderFiles(box,label,vn)}
+function rmFile(i,box,label,vn){files.splice(i,1);renderFiles(box,label,vn)}
+
+renderLangs();render();
+</script>
+</body>
+</html>
